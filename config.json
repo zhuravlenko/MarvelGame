@@ -1,0 +1,13 @@
+{
+    "host": "localhost",
+    "user": "root",
+    "password": "",
+    "database": "card_game",
+    "port": 3306,
+    "connectionLimit": 10,
+    "secret": "legends",
+    "mail": {
+        "user": "project.test.campus@gmail.com",
+        "pass": "pwykjzevkmbxplhi" 
+    }
+}

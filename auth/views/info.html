@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Marvel Game - Multiverse Archives</title>
+    <link rel="stylesheet" href="/style.css">
+    <style>
+        .info-section { margin-bottom: 40px; line-height: 1.6; }
+        .info-section h2 { color: var(--accent); border-bottom: 2px solid var(--accent); padding-bottom: 10px; margin-bottom: 20px; text-transform: uppercase; }
+        .mechanics-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 20px; margin-top: 20px; }
+        .mech-card { background: rgba(255, 255, 255, 0.05); padding: 20px; border-radius: 12px; border: 1px solid var(--border); transition: 0.3s; }
+        .mech-card:hover { transform: translateY(-5px); background: rgba(230, 36, 41, 0.05); }
+        .mech-card h3 { color: var(--accent); margin-bottom: 10px; display: flex; align-items: center; gap: 10px; }
+        .rarity-table { width: 100%; border-collapse: collapse; margin-top: 10px; background: rgba(0,0,0,0.2); border-radius: 8px; overflow: hidden; }
+        .rarity-table th, .rarity-table td { padding: 12px; text-align: left; border-bottom: 1px solid var(--border); }
+        .rarity-table th { background: rgba(230, 36, 41, 0.2); color: var(--accent); }
+        .highlight { color: #f1c40f; font-weight: bold; }
+    </style>
+</head>
+<body>
+    <header class="main-header">
+        <div class="header-left">
+            <div class="logo-branded">
+                <span class="marvel-text">Marvel</span><span class="game-text">Game</span>
+            </div>
+        </div>
+        <div class="header-right">
+            <button class="btn cancel-btn" onclick="location.href='/main'" style="margin-top: 0; padding: 8px 20px;">← Back to Lobby</button>
+        </div>
+    </header>
+
+    <main class="info-screen" style="display: block; padding-top: 100px; padding-bottom: 50px;">
+        <div class="info-cont" style="width: 90%; max-width: 1100px; margin: 0 auto; background: var(--modal-bg); padding: 40px; border-radius: 20px; box-shadow: 0 10px 30px rgba(0,0,0,0.5);">
+            
+            <div style="text-align: center; margin-bottom: 50px;">
+                <h1 style="color: var(--accent); font-size: 3.5em; margin-bottom: 10px; letter-spacing: 2px;">MULTIVERSE ARCHIVES</h1>
+                <p style="font-style: italic; opacity: 0.8; font-size: 1.1em; max-width: 800px; margin: 0 auto;">
+                    "The boundaries between realities have shattered. Heroes and villains from across the Marvel Multiverse have been pulled into a singular, eternal arena. Only the most resourceful leader will claim victory in this clash of titans."
+                </p>
+            </div>
+
+            <section class="info-section">
+                <h2>⚔️ Core Gameplay Mechanics</h2>
+                <div class="mechanics-grid">
+                    <div class="mech-card">
+                        <h3>1. The Setup</h3>
+                        <p>Every commander begins with <span class="highlight">100 HP</span> and <span class="highlight">100 Gold</span>. At the start of each round, you receive a strategic hand of 5 cards: 3 Attack, 1 Defense, and 1 Healing.</p>
+                    </div>
+                    <div class="mech-card">
+                        <h3>2. The Turn Phase</h3>
+                        <p>Speed is key! You have only <span class="highlight">15 seconds</span> to move. Select a card, it will lift up, then hit <span class="highlight">"Play Card"</span> to confirm your action.</p>
+                    </div>
+                    <div class="mech-card">
+                        <h3>3. Recruitment Costs & Treasury</h3>
+                        <p>Strategic spending is vital. Each hero has a deployment cost based on their power and rarity:</p>
+                        <ul style="padding-left: 20px; margin-top: 10px; font-size: 0.9em; opacity: 0.9;">
+                            <li><span style="color: #eee;">Common Heroes:</span> Cost between <span class="highlight">10–15 Gold</span>.</li>
+                            <li><span style="color: #3498db;">Rare Heroes:</span> Tactical units requiring <span class="highlight">20–30 Gold</span>.</li>
+                            <li><span style="color: #9b59b6;">Epic Legends:</span> Powerhouses costing <span class="highlight">40–50+ Gold</span>.</li>
+                        </ul>
+                        <p style="margin-top: 10px;">In <b>Default Mode</b>, your treasury caps at <span class="highlight">200 Gold</span>. With a passive income of <span class="highlight">+15 Gold</span> per turn, timing your big plays is crucial!</p>
+                    </div>
+                    <div class="mech-card">
+                        <h3>4. Battle Resolution</h3>
+                        <p>Once turns end, the <span class="highlight">Clash Phase</span> begins. Damage = Your Attack - Enemy Defense. Healing restores HP at the very end.</p>
+                    </div>
+                </div>
+            </section>
+
+            <section class="info-section">
+                <h2>💰 Economy & Rarity</h2>
+                <p>Strategic resource management is what separates a Hero from a Legend.</p>
+                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 30px; margin-top: 20px;">
+                    <div>
+                        <h4 style="margin-bottom: 10px;">Economic Growth</h4>
+                        <ul style="padding-left: 20px;">
+                            <li>Passive Income: <span class="highlight">+15 Gold</span> every turn.</li>
+                            <li>Max Treasury: <span class="highlight">200 Gold</span>.</li>
+                            <li>Blitz Mode: Accelerated economy for faster battles.</li>
+                        </ul>
+                    </div>
+                    <div>
+                        <h4 style="margin-bottom: 10px;">Card Drop Rates</h4>
+                        <table class="rarity-table">
+                            <thead>
+                                <tr><th>Rarity</th><th>Chance</th><th>Power Level</th></tr>
+                            </thead>
+                            <tbody>
+                                <tr><td>Common</td><td>60%</td><td>Standard</td></tr>
+                                <tr><td style="color: #3498db;">Rare</td><td>30%</td><td>Advanced</td></tr>
+                                <tr><td style="color: #9b59b6;">Epic</td><td>10%</td><td>Legendary</td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </section>
+
+            <section class="info-section">
+                <h2>😊 Social & Interactions</h2>
+                <div class="mechanics-grid">
+                    <div class="mech-card">
+                        <h3>Taunts & Emojis</h3>
+                        <p>Communicate with your opponent using 7 different emojis. Each has a unique sound effect and a <span class="highlight">30-second cooldown</span> to keep the focus on the battle.</p>
+                    </div>
+                    <div class="mech-card">
+                        <h3>Combat History</h3>
+                        <p>Click your <span class="highlight">Avatar</span> in the Lobby to view the Archives. Track your Victories, total Wars fought, and detailed stats of your last 20 matches.</p>
+                    </div>
+                </div>
+            </section>
+
+            <div style="background: rgba(230, 36, 41, 0.1); padding: 20px; border-radius: 12px; border-left: 5px solid var(--accent); margin-top: 30px;">
+                <p><strong>💡 Pro Tip:</strong> Use Healing cards even if your HP is full to prepare for a heavy incoming attack, or time your Epic cards when the enemy treasury is low!</p>
+            </div>
+
+            <section class="info-section" style="margin-top: 50px;">
+                <h2>Available Heroes</h2>
+                <div id="cards-container" class="cards-grid" style="margin-top: 20px;">
+                    </div>
+            </section>
+
+        </div>
+    </main>
+
+    <script src="/js/audioManager.js"></script>
+    <script src="/js/userControls.js"></script>
+    <script>
+      window.addEventListener('load', () => {
+            if (typeof initMusicSystem === 'function') {
+                initMusicSystem();
+            }
+        });
+    </script>
+    <script>
+        fetch('/cards').then(res => res.json()).then(cards => {
+            const container = document.getElementById('cards-container');
+            cards.forEach(card => {
+                const cardEl = document.createElement('div');
+                cardEl.className = 'flip-card';
+                cardEl.innerHTML = `
+                    <div class="flip-card-inner">
+                        <div class="flip-card-front" style="background-image: url('${card.image_path}')">
+                            <div class="card-overlay">
+                                <h3>${card.name}</h3>
+                                <div class="card-stats">
+                                    ${card.attack > 0 ? `<span>⚔️ ${card.attack}</span>` : ''}
+                                    ${card.defense > 0 ? `<span>🛡️ ${card.defense}</span>` : ''}
+                                    ${card.heal > 0 ? `<span>❤️ ${card.heal}</span>` : ''}
+                                </div>
+                                <div class="card-cost-tag">💰 ${card.cost}</div>
+                            </div>
+                        </div>
+                        <div class="flip-card-back">
+                            <p class="lore-text">${card.lore || 'No lore available for this hero.'}</p>
+                        </div>
+                    </div>`;
+                cardEl.onclick = () => cardEl.classList.toggle('flipped');
+                container.appendChild(cardEl);
+            });
+        });
+    </script>
+</body>
+</html>

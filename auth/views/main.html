@@ -1,0 +1,397 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Marvel Game - Home</title>
+    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="battle.css">
+</head>
+<body>
+    <div id="modal-backdrop" class="backdrop" onclick="closeAllModals()"></div>
+    <div id="settings-modal" class="modal">
+        <div class="modal-content">
+            <h2>Settings</h2>
+
+            <div class="setting-group">
+                <div style="display: flex; justify-content: space-between;">
+                    <label>Music Volume</label>
+                    <span id="bgm-value">30%</span>
+                </div>
+                <input id="bgm-volume" type="range" min="0" max="100" value="30" class="marvel-slider">
+            </div>
+
+            <div class="setting-group">
+                <div style="display: flex; justify-content: space-between;">
+                    <label>Effects Volume</label>
+                    <span id="sfx-value">50%</span>
+                </div>
+                <input id="sfx-volume" type="range" min="0" max="100" value="50" class="marvel-slider">
+            </div>
+
+            <div class="user-avatar-circle" id="settings-avatar-preview"
+                style="margin: 10px auto; width: 80px; height: 80px; font-size: 35px;">M</div>
+
+            <div class="menu-list">
+                <button onclick="openSubModal('avatar-modal')" class="menu-btn">Upload New Photo</button> <button
+                    onclick="openSubModal('nickname-modal')" class="menu-btn">Edit Nickname</button>
+                <button onclick="openSubModal('password-modal')" class="menu-btn">Security & Password</button>
+                <button onclick="toggleTheme()" class="menu-btn" id="theme-toggle-btn">Switch Theme</button>
+                <form id="logout-form" action="/logout" method="POST" style="width:100%">
+                    <button type="submit" class="menu-btn danger-btn">Logout Account</button>
+                </form>
+            </div>
+            <button onclick="closeAllModals()" class="btn close-btn">Close</button>
+        </div>
+    </div>
+
+    <div id="nickname-modal" class="modal">
+        <div class="modal-content">
+            <h2>New Nickname</h2>
+            <form action="/change_nick" method="POST">
+                <input type="text" name="nickname" placeholder="Enter new nickname" required>
+                <button type="submit" class="btn action-btn">Save Changes</button>
+            </form>
+            <button onclick="openModal('settings-modal')" class="btn close-btn">Cancel</button>
+        </div>
+    </div>
+
+    <div id="avatar-modal" class="modal">
+        <div class="modal-content">
+            <h2>Select File</h2>
+            <form action="/change_avatar" method="POST" enctype="multipart/form-data">
+                <input type="file" name="avatar_file" accept="image/*" required
+                    style="border:none; background:transparent;">
+                <button type="submit" class="btn action-btn">Upload Avatar</button>
+            </form>
+            <button onclick="openModal('settings-modal')" class="btn close-btn">Cancel</button>
+        </div>
+    </div>
+    <div id="profile-modal" class="modal">
+        <div class="modal-content">
+            <div class="profile-header">
+                <div class="user-avatar-circle" id="user-avatar-preview" style="margin: 0;">M</div>
+                <h2 id="profile-nick" style="margin: 0;">Hero Name</h2>
+            </div>
+            <div class="stats-grid">
+                <div class="stat-item">
+                    <span class="stat-value" id="wins-count">0</span>
+                    <span class="stat-label">Victories</span>
+                </div>
+                <div class="stat-item">
+                    <span class="stat-value" id="total-battles">0</span>
+                    <span class="stat-label">Total Wars</span>
+                </div>
+            </div>
+              <h3 style="margin-top: 20px; color: var(--accent); text-transform: uppercase; letter-spacing: 1px;">Match History</h3>
+                <div id="history-list" class="history-container">
+                    <p style="opacity: 0.5;">Loading history...</p>
+                </div>
+            <p class="reg-date">Member since: <span id="created-at">24.05.2024</span></p>
+            <button onclick="closeAllModals()" class="btn close-btn">Back</button>
+        </div>
+    </div>
+
+    <div id="password-modal" class="modal">
+        <div class="modal-content">
+            <h2>New Password</h2>
+            <form action="/change_pass" method="POST">
+                <input type="password" name="current" placeholder="Current password" required>
+                <input type="password" name="password" placeholder="New password" required>
+                <input type="password" name="confirm" placeholder="Confirm password" required>
+                <button type="submit" class="btn action-btn">Update Password</button>
+            </form>
+            <button onclick="openModal('settings-modal')" class="btn close-btn">Cancel</button>       
+        </div>
+    </div>
+
+    <div id="versus-overlay" class="vs-overlay">
+        <div class="vs-background">
+            <div class="side left-side">
+                <div class="avatar-wrapper">
+                    <div id="vs-user-avatar" class="vs-avatar"></div>
+                    <h2 id="vs-user-name" class="vs-name">YOU</h2>
+                </div>
+            </div>
+            <div class="side right-side">
+                <div class="avatar-wrapper">
+                    <div id="vs-enemy-avatar" class="vs-avatar"></div>
+                    <h2 id="vs-enemy-name" class="vs-name">OPPONENT</h2>
+                </div>
+            </div>
+        </div>
+        <div class="vs-divider"></div>
+        <div class="vs-center">
+            <span class="vs-text">VS</span>
+        </div>
+        <div class="vs-flash"></div>
+    </div>
+
+    <div id="round-indicator" class="round-display-overlay" style="display: none;">
+        ROUND 1
+    </div>
+
+    <div id="game-over-modal" class="modal">
+        <div class="modal-content" style="text-align: center;">
+            <h2 id="game-over-title" style="font-size: 2.5em; margin-bottom: 10px;">Game over</h2>
+            <p id="game-over-text" style="font-size: 1.2em; margin-bottom: 25px;">Results:</p>
+            <button onclick="closeAllModals()" class="btn action-btn">OK</button>
+        </div>
+    </div>
+
+    <div id="play-mode-modal" class="modal">
+        <div class="modal-content">
+            <h2 style="color: var(--accent); margin-bottom: 25px; text-transform: uppercase;">Select Game Mode</h2>
+            <div class="menu-list">
+                <button onclick="closeAllModals(); startSearch();" class="menu-btn"
+                    style="font-weight: bold; font-size: 1.1em; border-color: var(--accent);">
+                    ⚔️ Fast Battle (Random)
+                </button>
+                <button onclick="openSubModal('create-lobby-modal')" class="menu-btn">
+                    🛠️ Create Private Lobby
+                </button>
+                <button onclick="openSubModal('join-lobby-modal')" class="menu-btn">
+                    🔑 Join via Code
+                </button>
+            </div>
+            <button onclick="closeAllModals()" class="btn close-btn">Cancel</button>
+        </div>
+    </div>
+
+    <div id="coin-toss-overlay" class="coin-overlay" style="display: none;">
+        <div class="coin-container">
+            <div id="coin" class="coin">
+                <div class="side front" id="coin-front"></div>
+                <div class="side back" id="coin-back"></div>
+            </div>
+        </div>
+        <div id="toss-result" class="toss-result"></div>
+    </div>
+
+
+    <div id="create-lobby-modal" class="modal" style="width: 95%; max-width: 650px;">
+        <div class="modal-content" style="max-height: 80vh; overflow-y: auto; text-align: left;">
+            <h2 style="color: var(--accent); text-align: center; margin-bottom: 20px;">Lobby Settings</h2>
+
+            <div class="setting-group"
+                style="background: rgba(230, 36, 41, 0.1); padding: 15px; border-radius: 10px; border: 1px solid var(--accent); margin-bottom: 20px;">
+                <label style="font-weight: bold; color: var(--accent);">Load Preset:</label>
+                <select id="lobby-preset" onchange="applyLobbyPreset()"
+                    style="width: 100%; padding: 10px; margin-top: 10px; background: var(--input-bg); color: var(--text-main); border: 1px solid var(--border); border-radius: 6px; outline: none; font-size: 1.1em; cursor: pointer;"></select>
+            </div>
+
+            <h3 style="margin-top: 15px; border-bottom: 1px solid var(--border); padding-bottom: 5px;">Hero Stats</h3>
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 10px;">
+                <div><label>Starting HP</label><input type="number" id="c-startingHP" class="menu-btn" style="text-align: center;" min="1" max="10000" oninput="if(this.value>10000)this.value=10000; if(this.value<0)this.value=1;"></div>
+                <div><label>Max HP</label><input type="number" id="c-maxHP" class="menu-btn" style="text-align: center;" min="1" max="10000" oninput="if(this.value>10000)this.value=10000; if(this.value<0)this.value=1;"></div>
+                
+                <div><label>Starting Gold</label><input type="number" id="c-startingGold" class="menu-btn" style="text-align: center;" min="0" max="10000" oninput="if(this.value>10000)this.value=10000; if(this.value<0)this.value=0;"></div>
+                <div><label>Max Gold</label><input type="number" id="c-maxGold" class="menu-btn" style="text-align: center;" min="1" max="10000" oninput="if(this.value>10000)this.value=10000; if(this.value<0)this.value=1;"></div>
+                <div><label>Gold per Turn</label><input type="number" id="c-goldPerTurn" class="menu-btn" style="text-align: center;" min="0" max="1000" oninput="if(this.value>1000)this.value=1000; if(this.value<0)this.value=0;"></div>
+                <div><label>Gold per Round</label><input type="number" id="c-goldPerRound" class="menu-btn" style="text-align: center;" min="0" max="1000" oninput="if(this.value>1000)this.value=1000; if(this.value<0)this.value=0;"></div>
+            </div>
+
+            <h3 style="margin-top: 15px; border-bottom: 1px solid var(--border); padding-bottom: 5px;">Limits & Time</h3>
+            <div style="display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 10px; margin-top: 10px;">
+                <div><label>Cards/Turn</label><input type="number" id="c-maxCardsPlayedPerRound" class="menu-btn" style="text-align: center;" min="1" max="100" oninput="if(this.value>10)this.value=10; if(this.value<0)this.value=1;"></div>
+                <div><label>Turns/Round</label><input type="number" id="c-maxTurnsPerRound" class="menu-btn" style="text-align: center;" min="1" max="20" oninput="if(this.value>20)this.value=20; if(this.value<0)this.value=1;"></div>
+                <div><label>Time (sec)</label><input type="number" id="c-turnLimitSec" class="menu-btn" style="text-align: center;" min="5" max="120" oninput="if(this.value>120)this.value=120; if(this.value<0)this.value=5;"></div>
+            </div>
+
+            <h3 style="margin-top: 15px; border-bottom: 1px solid var(--border); padding-bottom: 5px; display: flex; justify-content: space-between; align-items: center;">
+                Cards Distribution (Max 100)
+                <label style="font-size: 1rem; font-weight: normal; cursor: pointer; color: var(--accent); display: flex; align-items: center; gap: 5px; white-space: nowrap;">
+                    <input type="checkbox" id="c-allRandom" style="margin: 0; width: 16px; height: 16px;" onchange="toggleRandomMode()"> All Random
+                </label>
+            </h3>
+            
+            <div id="standard-distrib" style="display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 10px; margin-top: 10px;">
+                <div><label style="color:#e74c3c;">⚔️ Attack</label><input type="number" id="c-type-atk" class="menu-btn" style="text-align: center;" min="0" max="100" oninput="if(this.value>100)this.value=100; if(this.value<0)this.value=0;"></div>
+                <div><label style="color:#2ecc71;">❤️ Heal</label><input type="number" id="c-type-heal" class="menu-btn" style="text-align: center;" min="0" max="100" oninput="if(this.value>100)this.value=100; if(this.value<0)this.value=0;"></div>
+                <div><label style="color:#3498db;">🛡️ Defense</label><input type="number" id="c-type-def" class="menu-btn" style="text-align: center;" min="0" max="100" oninput="if(this.value>100)this.value=100; if(this.value<0)this.value=0;"></div>
+            </div>
+
+            <div id="random-distrib" style="display: none; margin-top: 10px;">
+                <label style="color:var(--accent); font-weight: bold;">🎲 Total Cards Amount</label>
+                <input type="number" id="c-type-random" class="menu-btn" style="text-align: center;" min="1" max="100" value="5" oninput="if(this.value>100)this.value=100; if(this.value<0)this.value=1;">
+            </div>
+
+            <h3 style="margin-top: 15px; border-bottom: 1px solid var(--border); padding-bottom: 5px;">Rarity Weights (%)</h3>
+            <div style="display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 10px; margin-top: 10px;">
+                <div><label>Common</label><input type="number" id="c-chance-common" class="menu-btn" style="text-align: center;" min="0" max="100" oninput="if(this.value>100)this.value=100; if(this.value<0)this.value=0;"></div>
+                <div><label style="color:#3498db;">Rare</label><input type="number" id="c-chance-rare" class="menu-btn" style="text-align: center;" min="0" max="100" oninput="if(this.value>100)this.value=100; if(this.value<0)this.value=0;"></div>
+                <div><label style="color:#9b59b6;">Epic</label><input type="number" id="c-chance-epic" class="menu-btn" style="text-align: center;" min="0" max="100" oninput="if(this.value>100)this.value=100; if(this.value<0)this.value=0;"></div>
+            </div>
+
+            <h3 style="margin-top: 15px; border-bottom: 1px solid var(--border); padding-bottom: 5px;">Game Rules</h3>
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 15px; margin-top: 15px; padding-left: 5px;">
+                <label style="cursor: pointer;"><input type="checkbox" id="c-canBeDraw" style="width:auto; margin:0 10px 0 0;"> Allow Draw (Tie)</label>
+                <label style="cursor: pointer;"><input type="checkbox" id="c-reviveByHeal" style="width:auto; margin:0 10px 0 0;"> Revive By Heal</label>
+                <label style="cursor: pointer;"><input type="checkbox" id="c-showEnemyCards" style="width:auto; margin:0 10px 0 0;"> Show Enemy Hand</label>
+            </div>
+
+            <div style="margin-top: 25px; display: flex; gap: 15px;">
+                <button onclick="createCustomLobby()" class="btn action-btn" style="margin:0;">Create Lobby</button>
+                <button onclick="openModal('play-mode-modal')" class="btn close-btn" style="margin:0;">Back</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="join-lobby-modal" class="modal">
+        <div class="modal-content">
+            <h2 style="color: var(--accent);">Join Private Game</h2>
+            <p style="margin-bottom: 20px; opacity: 0.8;">Enter the 5-character code from your friend:</p>
+            <input type="text" id="join-code-input" placeholder="XXXXX" maxlength="5"
+                style="text-transform: uppercase; text-align: center; font-size: 2em; letter-spacing: 10px; font-weight: bold;">
+            <button onclick="joinCustomLobby()" class="btn action-btn">Connect</button>
+            <button onclick="openModal('play-mode-modal')" class="btn close-btn">Back</button>
+        </div>
+    </div>
+
+    <div id="host-waiting-modal" class="modal">
+        <div class="modal-content">
+            <h2>Waiting for opponent...</h2>
+            <p style="opacity: 0.8;">Send this code to your friend:</p>
+            <h1 id="lobby-code-display"
+                style="font-size: 4em; color: var(--accent); letter-spacing: 10px; margin: 20px 0; text-shadow: 0 0 15px rgba(230, 36, 41, 0.4);">
+                XXXXX</h1>
+            <div class="loader" style="margin: 0 auto 20px auto;"></div>
+            <button onclick="cancelCustomLobby()" class="btn cancel-btn" style="width: 100%;">Cancel Lobby</button>
+        </div>
+    </div>
+
+    <div id="search-overlay">
+        <h1>Searching for opponent...</h1>
+        <div class="loader"></div>
+        <button onclick="stopSearch()" class="btn cancel-btn">Cancel</button>
+    </div>
+    <div id="reconnect-overlay"
+        style="display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.8); z-index: 99999; justify-content: center; align-items: center; flex-direction: column; color: white;">
+        <h1 style="color: #e74c3c;">Opponent disconnected</h1>
+        <p style="font-size: 1.2em;">Waiting for reconnection: <span id="reconnect-timer-display"
+                style="color: #f1c40f; font-weight: bold; font-size: 1.5em;">15</span>s</p>
+        <div class="loader" style="margin-top: 20px;"></div>
+    </div>
+    <header class="main-header">
+        <div class="header-left">
+            <div class="logo-branded">
+                <span class="marvel-text">Marvel</span><span class="game-text">Game</span>
+            </div>
+        </div>
+
+        <div class="header-center">
+            <div class="nav-buttons" style="position: relative;">
+                <button class="btn btn-battle-header" onclick="openModal('play-mode-modal')">BATTLE ⚔️</button>
+                <button class="btn btn-info-nav" onclick="location.href='/info'">INFO ℹ️</button>
+
+                <div id="info-hint" class="info-hint">⬅ Check rules Agent!</div>
+            </div>
+        </div>
+
+        <div class="header-right">
+            <div class="user-area-minimal" onclick="openModal('profile-modal')">
+                <div class="user-avatar-circle" id="header-avatar">M</div>
+                <span id="login" class="nick-display">qwe</span>
+                <span id="mute-btn" class="mute-control" onclick="event.stopPropagation(); toggleGlobalMute()">🔊</span>
+                <span class="settings-gear" onclick="event.stopPropagation(); openModal('settings-modal')">⚙️</span>
+            </div>
+        </div>
+    </header>
+
+    <section class="screen hero-screen">
+
+        <div class="comics-info-box">
+            <h3>Expand Your Knowledge</h3>
+            <p>Want to know more about these heroes?</p>
+            <a href="https://www.marvel.com/comics/unlimited" target="_blank" class="comic-link">Read on Marvel
+                Unlimited 📖</a>
+        </div>
+
+        <div class="battle-container" style="display: none; flex-direction: column; height: 100vh;">
+
+            <div class="player-info opponent">
+                <div class="nick-container" style="display: flex; align-items: center; gap: 10px;">
+                    <div src="/avatars/default.png" id="opp-avatar-battle" class="battle-avatar"></div>
+                    <div class="nick" id="opp-nick">Opponent</div>
+                </div>
+                <div class="stat-group">
+
+                    <div class="match-duration-box" style="margin-right: 20px; text-align: right;">
+                        <span style="opacity: 0.5; font-size: 0.7rem; letter-spacing: 1px; display: block;">MATCH
+                            TIME</span>
+                        <div id="total-match-time" style="font-family: 'Orbitron'; color: #fff; font-size: 1rem;">0:00
+                        </div>
+                    </div>
+
+                    <div class="stat hp-container">
+                        <div class="hp-label">❤️ HP</div>
+                        <div class="hp-bar-wrapper">
+                            <div class="hp-bar-fill" id="opp-hp-fill"></div>
+                            <span class="hp-text" id="opp-hp">30</span>
+                        </div>
+                    </div>
+                    <div class="stat gold">💰 Gold: <span id="opp-gold">0/10</span></div>
+                </div>
+            </div>
+
+            <div id="board" class="game-board"
+                style="flex-grow: 1; display: flex; flex-direction: column; justify-content: space-between; padding: 20px;">
+                <div id="opp-hand" class="cards-grid" style="justify-content: center; zoom: 0.8;"></div>
+
+                <div id="battlefield">
+                    <div id="turn-timer-tooltip">Your time left:</div>
+                    <div id="turn-timer">15</div>
+                </div>
+
+
+
+                <div id="my-hand" class="cards-grid" style="justify-content: center;"></div>
+            </div>
+            <div class="player-info me">
+                <div class="nick-container" style="display: flex; align-items: center; gap: 10px;">
+                    <div src="/avatars/default.png" id="my-avatar-battle" class="battle-avatar"></div>
+                    <div class="nick" id="my-nick">You</div>
+                </div>
+
+                <div class="stat-group">
+                    <div class="stat hp-container">
+                        <div class="hp-label">❤️ HP</div>
+                        <div class="hp-bar-wrapper">
+                            <div class="hp-bar-fill" id="my-hp-fill"></div>
+                            <span class="hp-text" id="my-hp">30</span>
+                        </div>
+                    </div>
+                    <div class="stat gold">💰 Gold: <span id="my-gold">1/10</span></div>
+                </div>
+
+                <div class="emoji-wrapper">
+                    <div id="emoji-menu" class="emoji-menu" style="display: none; pointer-events: auto;">
+                        <span class="emoji-option" onclick="sendEmoji('like')">👍</span>
+                        <span class="emoji-option" onclick="sendEmoji('laugh')">😂</span>
+                        <span class="emoji-option" onclick="sendEmoji('applause')">👏</span>
+                        <span class="emoji-option" onclick="sendEmoji('cry')">😭</span>
+                        <span class="emoji-option" onclick="sendEmoji('kiss')">😘</span>
+                        <span class="emoji-option" onclick="sendEmoji('clown')">🤡</span>
+                        <span class="emoji-option" onclick="sendEmoji('angry')">😡</span>
+                    </div>
+                    <button class="emoji-picker-btn" onclick="toggleEmojiMenu()" 
+                            style="pointer-events: auto !important; cursor: pointer;">😊</button>
+                </div>
+            </div>
+            
+            <div class="controls battle-controls">
+                <button onclick="handlePlayCard()" class="btn action-btn" style="background: #27ae60;">Play
+                    Card</button>
+                <button onclick="handleEndTurn()" class="btn action-btn" style="background: #e67e22;">End Turn</button>
+            </div>
+       
+        </div>
+    </section>
+    <script src="/js/history.js"></script>
+    <script src="/js/audioManager.js"></script>
+    <script src="/js/userControls.js"></script>
+    <script src="/socket.io/socket.io.js"></script>
+    <script src="/js/match.js"></script>
+    <script src="/js/battleAnims.js"></script>
+</body>
+</html>

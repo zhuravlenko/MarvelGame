@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Marvel Game - Reset</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body class="auth-page dark-theme"> 
+    <div class="cont login-layout">
+        <div id="step-email">
+            <h1>Identity</h1>
+            <p style="margin-bottom: 15px; font-size: 0.9em; opacity: 0.7;">Enter login to receive reset code</p>
+            <form action="/reminder?step=email" method="POST">
+                <input type="text" name="login" placeholder="Your Login" required>
+                <p id="error-email" class="error"></p>
+                <button type="submit" class="btn action-btn">Send Code</button>
+            </form>
+        </div>
+
+        <div id="step-verify" style="display:none">
+            <h1>Verify</h1>
+            <p style="margin-bottom: 15px; font-size: 0.9em; opacity: 0.7;">Check your email for 6-digit code</p>
+            <form action="/reminder?step=verify" method="POST">
+                <input type="text" name="code" placeholder="000000" maxlength="6" required style="text-align: center; font-size: 1.5em; letter-spacing: 5px;">
+                <p id="error-verify" class="error"></p>
+                <button type="submit" class="btn action-btn">Verify Code</button>
+            </form>
+        </div>
+
+        <div id="step-reset" style="display:none">
+            <h1>Security</h1>
+            <form action="/reminder?step=reset" method="POST">
+                <input type="password" name="password" id="password" placeholder="New Password" required>
+                <input type="password" name="confirm" id="confirm" placeholder="Confirm New Password" required>
+                <p id="error-reset" class="error"></p>
+                <button type="submit" class="btn action-btn">Save New Password</button>
+            </form>
+        </div>
+
+        <div class="form-footer" style="margin-top: 20px;">
+            <a href="/login">← Back to Login</a>
+        </div>
+    </div>
+
+    <script>
+        const p = new URLSearchParams(window.location.search);
+        const step = p.get('step') || 'email';
+
+        document.getElementById('step-email').style.display = step == 'email' ? '' : 'none';
+        document.getElementById('step-verify').style.display = step == 'verify' ? '' : 'none';
+        document.getElementById('step-reset').style.display = step == 'reset' ? '' : 'none';
+
+        if (p.get('error')) {
+            const el = document.getElementById(`error-${step}`);
+            if (el) 
+                el.textContent = p.get('error');
+        }
+    </script>
+</body>
+</html>
